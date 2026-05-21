@@ -1,0 +1,229 @@
+RELATORIO FINAL - SISTEMA ACADEMICO
+
+1. COMO O SISTEMA FOI EXECUTADO
+
+O projeto foi executado em ambiente local Windows, dentro da pasta:
+
+c:\Users\User\Documents\Linguagem de prog\Auladeprogramacao-main\Auladeprogramacao-main
+
+Primeiro foi verificada a versao do Python instalada:
+
+python --version
+
+O ambiente possuia Python 3.13.13. Em seguida, foi verificado que as dependencias Flask e mysql-connector-python ainda nao estavam instaladas. As dependencias foram instaladas a partir do arquivo requirements.txt com o comando:
+
+python -m pip install -r requirements.txt
+
+Depois da instalacao, o sistema Flask foi executado pelo arquivo app.py. A aplicacao iniciou localmente na URL:
+
+http://127.0.0.1:5000/
+
+Como o MySQL nao foi usado durante a execucao local, o sistema utilizou automaticamente o modo SQLite local, criando e usando o arquivo:
+
+sistema_academico.sqlite3
+
+Esse comportamento esta previsto no arquivo db.py, que tenta conectar ao MySQL e, se a conexao falhar e MYSQL_REQUIRED nao estiver ativo, usa SQLite como alternativa.
+
+
+2. ARQUIVOS ANALISADOS
+
+Foram analisados os principais arquivos do projeto:
+
+- app.py
+  Arquivo principal da aplicacao Flask, contendo as rotas de painel, alunos, professores, disciplinas, matriculas e relatorios.
+
+- db.py
+  Arquivo responsavel pela conexao com MySQL ou SQLite, criacao automatica do schema SQLite e funcoes de consulta e escrita no banco.
+
+- schema.sql
+  Script SQL para criacao do banco MySQL, tabelas, relacionamentos, restricoes e dados iniciais.
+
+- requirements.txt
+  Lista de dependencias do projeto: Flask e mysql-connector-python.
+
+- README.md
+  Instrucoes de instalacao, configuracao e execucao do sistema.
+
+- documentacao.txt
+  Documentacao geral do sistema, conceitos de orientacao a objetos, interface web, banco de dados e plano de hospedagem.
+
+- Pessoa.py
+  Classe base Pessoa, com atributos nome e cpf.
+
+- Aluno.py
+  Classe Aluno, herdeira de Pessoa, com matricula, curso, disciplinas e metodo remover_dados.
+
+- Professor.py
+  Classe Professor, herdeira de Pessoa, com registro, area e disciplinas.
+
+- Disciplina.py
+  Classe Disciplina, com nome, codigo, carga_horaria, professor e alunos.
+
+- Sistema_academico.py
+  Classe SistemaAcademico, funcao main e metodos de cadastro, busca, edicao, matricula, listagem e relatorios.
+
+- relatorios.py
+  Funcoes para gerar relatorios em JSON e PDF.
+
+- templates/
+  Paginas HTML da interface web.
+
+- static/styles.css
+  Arquivo de estilos visuais da interface.
+
+- questões.txt
+  Perguntas de homologacao do sistema.
+
+- questões2.txt
+  Perguntas sobre orientacao a objetos no sistema.
+
+
+3. TESTES REALIZADOS
+
+Foram feitos testes de instalacao, inicializacao, rotas e funcionamento basico.
+
+Testes de ambiente:
+
+- Verificacao da versao do Python.
+- Verificacao da existencia das dependencias Flask e mysql-connector-python.
+- Instalacao das dependencias pelo requirements.txt.
+
+Testes com o cliente de teste do Flask:
+
+Foram chamadas as seguintes rotas por meio do test_client do Flask:
+
+- /
+- /alunos
+- /professores
+- /disciplinas
+- /matriculas
+- /relatorios/json
+- /relatorios/pdf
+
+Todas responderam com status 200.
+
+Testes por HTTP local:
+
+Com o servidor Flask em execucao, foram testadas as seguintes rotas pela URL http://127.0.0.1:5000:
+
+- / -> 200 OK
+- /alunos -> 200 OK
+- /professores -> 200 OK
+- /disciplinas -> 200 OK
+- /matriculas -> 200 OK
+- /relatorios/json -> 200 OK
+
+Testes do banco:
+
+- Foi confirmado que o sistema estava usando SQLite local.
+- Foi verificado que o fallback de SQLite funciona quando o MySQL nao esta disponivel.
+- As tabelas e dados iniciais foram criados automaticamente pelo db.py.
+
+Testes visuais:
+
+- O arquivo static/styles.css foi atualizado para dark mode.
+- As paginas principais foram recarregadas e as rotas continuaram respondendo corretamente depois da alteracao visual.
+- Foi feita busca no CSS para confirmar que as cores azuis antigas do layout foram removidas.
+
+Testes de documentacao e respostas:
+
+- Os arquivos questões.txt e questões2.txt foram preenchidos.
+- Foi conferido que cada arquivo possui 20 respostas, uma para cada pergunta.
+
+
+4. ERROS ENCONTRADOS
+
+Durante a analise e execucao, foram encontrados os seguintes pontos:
+
+1. Dependencias ausentes
+
+O ambiente nao possuia Flask nem mysql-connector-python instalados. Isso impediria a execucao da aplicacao web.
+
+2. Bloqueio inicial de rede no pip
+
+A primeira tentativa de instalar as dependencias falhou porque o acesso de rede estava bloqueado pelo ambiente. A instalacao foi refeita com permissao para acesso externo.
+
+3. Git indisponivel no terminal
+
+O comando git status nao funcionou porque o Git nao estava reconhecido no terminal. Isso nao impediu a analise nem a execucao do sistema.
+
+4. MySQL nao utilizado na execucao local
+
+Nao foi usada uma conexao MySQL local durante os testes. O sistema entrou corretamente no modo SQLite local, como previsto no codigo.
+
+5. Tentativas de iniciar servidor em background dentro do sandbox
+
+Algumas tentativas de iniciar o Flask em segundo plano foram encerradas ou falharam por comportamento do ambiente/sandbox e por tratamento de aspas no comando Python. O servidor foi iniciado depois com permissao adequada.
+
+6. Validacoes incompletas de formulario
+
+O sistema trata duplicidades por restricoes UNIQUE e captura IntegrityError, mas ainda nao possui validacoes completas para campos vazios, CPF invalido, carga horaria negativa, tamanhos maximos ou formatos especificos antes de salvar.
+
+7. Configuracao de producao ainda incompleta
+
+No app.py, a aplicacao usa app.run(debug=True) quando executada diretamente. Isso e aceitavel para desenvolvimento, mas nao e adequado para producao.
+
+
+5. CORRECOES E ATUALIZACOES REALIZADAS
+
+1. Instalacao de dependencias
+
+Foram instaladas as dependencias do requirements.txt:
+
+- Flask 3.0.3
+- mysql-connector-python 8.4.0
+
+2. Execucao local do sistema
+
+O sistema foi iniciado localmente e disponibilizado na URL:
+
+http://127.0.0.1:5000/
+
+3. Atualizacao visual
+
+O arquivo static/styles.css foi refeito para aplicar um tema moderno em dark mode. A paleta azul antiga foi substituida por uma combinacao de:
+
+- fundo escuro grafite
+- verde-esmeralda como cor principal
+- roxo como cor de destaque
+- amarelo para avisos
+- vermelho para erros
+
+Tambem foram ajustados botoes, navegacao, formularios, tabelas, cards, mensagens e responsividade.
+
+4. Respostas das perguntas de homologacao
+
+O arquivo questões.txt foi preenchido com respostas para as 20 perguntas de homologacao, com base no codigo do projeto.
+
+5. Respostas das perguntas de orientacao a objetos
+
+O arquivo questões2.txt foi preenchido com respostas para as 20 perguntas de orientacao a objetos, explicando classes, objetos, heranca, encapsulamento e associacoes usadas no sistema.
+
+
+6. CONCLUSAO DA HOMOLOGACAO
+
+O Sistema Academico foi executado com sucesso em ambiente local e as principais rotas da aplicacao responderam corretamente. O sistema possui as funcionalidades centrais esperadas para a versao atual:
+
+- cadastro e listagem de alunos
+- cadastro e listagem de professores
+- cadastro e listagem de disciplinas
+- matricula de alunos em disciplinas
+- remocao logica de matriculas
+- pesquisa de alunos por nome
+- relatorios em JSON e PDF
+- fallback automatico para SQLite quando o MySQL nao esta disponivel
+
+Com base nos testes realizados, o sistema esta homologado para uso academico, demonstracao local e apresentacao do projeto.
+
+Para uso em producao, ainda sao recomendadas melhorias antes da liberacao definitiva:
+
+- desativar debug em producao
+- exigir FLASK_SECRET_KEY segura
+- reforcar validacoes dos formularios
+- criar testes automatizados
+- configurar banco MySQL real ou RDS em ambiente de hospedagem
+- adicionar autenticacao e controle de acesso, caso o sistema seja usado por usuarios reais
+
+Conclusao final:
+
+O projeto esta funcional e aprovado para a finalidade academica atual. Para ambiente profissional ou publico, precisa passar por uma etapa adicional de seguranca, validacao e configuracao de producao.

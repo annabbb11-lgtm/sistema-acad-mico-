@@ -1,0 +1,64 @@
+20 perguntas para homologar e preparar o Sistema Academico para uso
+
+Professor: Felipe Douglas
+Projeto: Sistema Academico
+
+1. O objetivo do sistema esta claro para os usuarios finais, como secretaria, professores e alunos?
+Resposta: Sim. Pelo README, documentacao e interface Flask, o objetivo e claro: cadastrar alunos, professores e disciplinas, realizar matriculas e gerar relatorios academicos. Para usuarios finais, o sistema atende principalmente a secretaria ou administracao academica; alunos e professores aparecem mais como dados gerenciados do que como perfis de acesso.
+
+2. Quais funcionalidades sao obrigatorias para considerar o sistema pronto: cadastro de alunos, professores, disciplinas, matriculas, pesquisa e relatorios?
+Resposta: O codigo ja possui as funcionalidades principais: cadastro, edicao e listagem de alunos, professores e disciplinas; matricula de alunos em disciplinas; remocao logica de matriculas; pesquisa de alunos por nome; painel inicial; e relatorios em JSON e PDF. Essas funcionalidades podem ser consideradas obrigatorias para a versao atual.
+
+3. Todos os campos obrigatorios dos formularios estao validados corretamente antes de salvar no banco?
+Resposta: Parcialmente. O banco possui campos NOT NULL e os formularios fazem uso dos campos enviados pelo request.form, mas o app.py nao possui validacoes completas de conteudo vazio, tamanho, formato de CPF, formato de matricula, formato de registro ou carga horaria positiva. Se um campo obrigatorio vier vazio, o sistema pode salvar string vazia em alguns casos.
+
+4. O sistema impede cadastros duplicados de CPF, matricula de aluno, registro de professor e codigo de disciplina?
+Resposta: Sim. No banco, cpf e matricula de aluno sao UNIQUE, cpf e registro de professor sao UNIQUE, e codigo de disciplina tambem e UNIQUE. No app.py, erros de integridade sao capturados e viram mensagens amigaveis para o usuario.
+
+5. A pesquisa de alunos por nome funciona com nomes completos, partes do nome e diferencas entre letras maiusculas e minusculas?
+Resposta: Sim. Na rota /alunos, a pesquisa usa LIKE com o termo entre porcentagens e aplica LOWER no nome e no parametro pesquisado. Assim, funciona com nome completo, parte do nome e diferencas entre maiusculas e minusculas. Na classe SistemaAcademico tambem existe pesquisar_alunos_por_nome, que usa strip().lower() e busca por parte do nome.
+
+6. O fluxo de matricula impede que o mesmo aluno seja matriculado duas vezes na mesma disciplina?
+Resposta: Sim. Na interface web, app.py consulta se ja existe matricula para o mesmo aluno e disciplina. Se estiver ativa, exibe aviso; se estiver removida, reativa; se nao existir, cria uma nova. O banco tambem reforca isso com UNIQUE em aluno_id e disciplina_id.
+
+7. A remocao de matriculas esta funcionando conforme esperado, mantendo o historico no banco quando necessario?
+Resposta: Sim. A rota excluir_matricula nao apaga o registro; ela atualiza ativo para 0 e grava removido_em com CURRENT_TIMESTAMP. A matricula deixa de aparecer na lista principal, mas continua no banco e pode ser reativada no futuro.
+
+8. O metodo de remover dados do aluno em Aluno.py esta coerente com a regra de negocio definida para o projeto?
+Resposta: Parcialmente. O metodo remover_dados remove o aluno das disciplinas e limpa nome, cpf, matricula, curso e lista de disciplinas. Para um prototipo orientado a objetos isso funciona, mas na versao web a regra adotada para matriculas e preservar historico. Seguindo essa regra, apagar os dados do aluno pode nao ser ideal, pois prejudica historico e auditoria.
+
+9. As telas de cadastro, edicao, listagem e pesquisa apresentam mensagens claras de sucesso, erro ou alerta?
+Resposta: Sim, para os principais fluxos. O app.py usa flash para mensagens como cadastro realizado, atualizacao realizada, duplicidade de CPF/matricula/registro/codigo, aluno ja matriculado e matricula removida. Tambem existe uma tela erro.html para erros de banco.
+
+10. O layout da interface funciona bem em telas menores, como notebook, tablet e celular?
+Resposta: Sim, o styles.css possui regras responsivas em @media (max-width: 820px), mudando topbar, titulo, cards de estatisticas e grid para uma coluna. As tabelas usam .table-wrap com overflow-x auto, permitindo rolagem horizontal em telas pequenas.
+
+11. Os relatorios em JSON e PDF mostram todos os dados necessarios para conferencia academica?
+Resposta: Sim para uma conferencia basica. Os relatorios incluem alunos, professores, disciplinas e matriculas. Na versao web, get_dados_relatorio_banco tambem inclui dados como cpf, matricula, codigo, carga horaria, professor, status da matricula, criado_em e removido_em quando disponivel.
+
+12. O banco MySQL pode ser criado corretamente a partir do arquivo schema.sql em um ambiente novo?
+Resposta: Sim. O schema.sql cria o banco sistema_academico, as tabelas alunos, professores, disciplinas e matriculas, define chaves primarias, chaves estrangeiras, restricoes UNIQUE e insere dados iniciais com INSERT IGNORE.
+
+13. O modo SQLite local funciona corretamente quando o MySQL nao esta disponivel?
+Resposta: Sim. O db.py tenta conectar no MySQL e, se falhar e MYSQL_REQUIRED nao estiver ativo, usa SQLite local no arquivo sistema_academico.sqlite3. A funcao _ensure_sqlite_schema cria as tabelas, ajusta colunas de matriculas e insere dados iniciais. O sistema foi executado e as rotas principais responderam corretamente usando SQLite local.
+
+14. As instrucoes do README e da documentacao permitem que outra pessoa instale e execute o projeto sem ajuda do professor?
+Resposta: Sim, em geral. O README explica como criar o banco MySQL, instalar dependencias, configurar variaveis de ambiente e executar app.py. A documentacao tambem descreve os arquivos e o funcionamento. Uma melhoria seria incluir o comando para Windows com python em vez de apenas python3, pois neste ambiente o comando usado foi python.
+
+15. Existem testes manuais documentados para cadastro, edicao, pesquisa, matricula, remocao e relatorios?
+Resposta: Parcialmente. A documentacao informa que foram realizadas validacoes de abertura de paginas, remocao logica e geracao de relatorios. Tambem ha checklist de testes pos-deploy. Porem, nao existe um roteiro detalhado com passo a passo, dados de entrada e resultado esperado para cada caso manual.
+
+16. O sistema foi testado com dados validos, dados incompletos, dados duplicados e dados digitados incorretamente?
+Resposta: Parcialmente. Pelo codigo, dados duplicados sao tratados com IntegrityError e mensagens amigaveis. Dados validos foram usados nos exemplos e dados iniciais. Dados incompletos ou digitados incorretamente ainda nao possuem validacao forte no app.py, entao esses cenarios precisam de mais testes e ajustes.
+
+17. As mensagens, nomes de campos e textos das telas estao padronizados em portugues e sem ambiguidades?
+Resposta: Em grande parte, sim. Os textos estao em portugues e usam termos como Alunos, Professores, Disciplinas, Matriculas, Cadastro e Edicao. Ainda ha ausencia de acentos em varias palavras, como Academico, Matricula e Relatorio, mas isso nao impede entendimento.
+
+18. O projeto esta protegido contra usos inadequados basicos, como envio de formularios vazios ou valores invalidos?
+Resposta: Parcialmente. O banco protege contra duplicidade e campos nulos, e as consultas usam parametros, evitando concatenacao direta de valores do usuario no SQL. Porem, faltam validacoes explicitas para campos vazios, CPF invalido, carga horaria negativa ou nao numerica e tamanhos maximos antes de salvar.
+
+19. O sistema possui configuracoes adequadas para uso fora do ambiente de desenvolvimento, como chave secreta e modo debug desativado?
+Resposta: Parcialmente. A chave secreta pode ser configurada por FLASK_SECRET_KEY, e o banco pode ser configurado por variaveis de ambiente. Porem, no final de app.py o sistema executa app.run(debug=True), o que nao e adequado para producao. Para uso fora do desenvolvimento, o debug deve ficar desativado e a chave secreta deve ser obrigatoriamente segura.
+
+20. A equipe definiu quem ira aprovar a homologacao final e quais criterios precisam estar atendidos para liberar o uso do sistema?
+Resposta: Nao ha essa definicao no codigo. Este arquivo apresenta perguntas para homologacao, mas nao registra formalmente quem aprova a entrega final. Recomenda-se definir o responsavel pela aprovacao e usar criterios como: rotas funcionando, cadastros validos, bloqueio de duplicados, matriculas corretas, remocao logica funcionando, relatorios baixando e README suficiente para instalacao.
